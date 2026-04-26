@@ -1,11 +1,10 @@
 import React, { createContext, useEffect, useMemo, useState } from 'react';
-import { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import {
-  createGoogleCredential,
   configureGoogleAuth,
-  extractGoogleIdToken,
+  FirebaseUser,
   getFirebaseAuth,
+  loginWithGoogle as firebaseLoginWithGoogle,
+  logoutGoogle as firebaseLogoutGoogle,
 } from '../firebase/firebase';
 import todoService from '../../services/todoService';
 
@@ -92,7 +91,7 @@ const DEFAULT_CONTEXT: AppContextType = {
 
 export const AppContext = createContext<AppContextType>(DEFAULT_CONTEXT);
 
-const mapUser = (firebaseUser: FirebaseAuthTypes.User | null): AppUser | null => {
+const mapUser = (firebaseUser: FirebaseUser | null): AppUser | null => {
   if (!firebaseUser) {
     return null;
   }
@@ -114,7 +113,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     configureGoogleAuth();
-    const unsubscribe = getFirebaseAuth().onIdTokenChanged((firebaseUser) => {
+    const unsubscribe = getFirebaseAuth().onIdTokenChanged((firebaseUser: FirebaseUser | null) => {
       setUser(mapUser(firebaseUser));
       setIsAuthInitializing(false);
     });
@@ -127,16 +126,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
       setIsAuthLoading(true);
       setAuthError('');
 
-      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-      const signInResult = await GoogleSignin.signIn();
-      const idToken = extractGoogleIdToken(signInResult);
-
-      if (!idToken) {
-        throw new Error('No ID token found from Google sign-in');
-      }
-
-      const credential = createGoogleCredential(idToken);
-      await getFirebaseAuth().signInWithCredential(credential);
+      await firebaseLoginWithGoogle();
 
       const currentUser = getFirebaseAuth().currentUser;
       if (!currentUser) {
@@ -161,9 +151,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       setIsAuthLoading(true);
       setAuthError('');
-      await getFirebaseAuth().signOut();
-      await GoogleSignin.revokeAccess();
-      await GoogleSignin.signOut();
+      await firebaseLogoutGoogle();
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Logout failed';
       setAuthError(message);

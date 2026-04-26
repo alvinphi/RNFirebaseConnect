@@ -7,6 +7,23 @@
 npm install
 ```
 
+### 1.1 Configure Firebase Web env (required for `npm run web`)
+Create `.env` in project root:
+
+```bash
+EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
+```
+
+Firebase is split by platform:
+- `src/firebase/firebase.native.ts` for Android/iOS (`@react-native-firebase/*`)
+- `src/firebase/firebase.web.ts` for Web (`firebase` SDK)
+- `src/firebase/firebase.ts` as shared bridge used by app code
+
 ### 2. Deploy Firestore Security Rules
 ```bash
 npm install -g firebase-tools
@@ -108,7 +125,8 @@ connectfirebase/
 
 | Issue | Solution |
 |-------|----------|
-| Google Sign-In fails | Verify web client ID in App.tsx |
+| Google Sign-In fails | Verify `FIREBASE_WEB_CLIENT_ID` in `src/firebase/config.ts` |
+| Web Firebase init fails | Verify all `EXPO_PUBLIC_FIREBASE_*` values in `.env` |
 | Todos not showing | Check Firestore security rules |
 | Real-time sync not working | Ensure network connection |
 | "Unauthorized" error | Don't try to access others' todos |

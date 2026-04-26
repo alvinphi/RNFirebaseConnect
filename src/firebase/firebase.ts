@@ -1,30 +1,24 @@
-import auth from '@react-native-firebase/auth';
-import firestore from '@react-native-firebase/firestore';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { FIREBASE_WEB_CLIENT_ID } from './config';
+import { Platform } from 'react-native';
 
-let googleConfigured = false;
+const firebaseImpl =
+  Platform.OS === 'web'
+    ? require('./firebase.web')
+    : require('./firebase.native');
 
-export const configureGoogleAuth = () => {
-  if (googleConfigured) {
-    return;
-  }
-
-  GoogleSignin.configure({
-    webClientId: FIREBASE_WEB_CLIENT_ID,
-  });
-
-  googleConfigured = true;
+export type FirebaseUser = {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+  photoURL: string | null;
 };
 
-export const getFirebaseAuth = () => auth();
-export const getFirebaseStore = () => firestore();
-
-export const createGoogleCredential = (idToken: string) =>
-  auth.GoogleAuthProvider.credential(idToken);
-
-export const extractGoogleIdToken = (result: unknown) => {
-  const withData = result as { data?: { idToken?: string } };
-  const legacy = result as { idToken?: string };
-  return withData.data?.idToken ?? legacy.idToken;
-};
+export const configureGoogleAuth = firebaseImpl.configureGoogleAuth as () => void;
+export const getFirebaseAuth = firebaseImpl.getFirebaseAuth as () => any;
+export const getFirebaseStore = firebaseImpl.getFirebaseStore as () => any;
+export const getServerTimestamp = firebaseImpl.getServerTimestamp as () => any;
+export const getIncrement = firebaseImpl.getIncrement as (value: number) => any;
+export const createWriteBatch = firebaseImpl.createWriteBatch as () => any;
+export const createGoogleCredential = firebaseImpl.createGoogleCredential as (idToken: string) => any;
+export const extractGoogleIdToken = firebaseImpl.extractGoogleIdToken as (result: unknown) => string | undefined;
+export const loginWithGoogle = firebaseImpl.loginWithGoogle as () => Promise<{ user: FirebaseUser }>;
+export const logoutGoogle = firebaseImpl.logoutGoogle as () => Promise<void>;

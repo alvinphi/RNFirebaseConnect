@@ -1,9 +1,7 @@
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import {
-  createGoogleCredential,
   configureGoogleAuth,
-  extractGoogleIdToken,
-  getFirebaseAuth,
+  loginWithGoogle as firebaseLoginWithGoogle,
+  logoutGoogle as firebaseLogoutGoogle,
 } from '../firebase/firebase';
 
 type UserInfo = {
@@ -16,16 +14,7 @@ type UserInfo = {
 export class AuthService {
   async loginGoogle(): Promise<UserInfo> {
     configureGoogleAuth();
-    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-
-    const signInResult = await GoogleSignin.signIn();
-    const idToken = extractGoogleIdToken(signInResult);
-    if (!idToken) {
-      throw new Error('No ID token found from Google sign-in');
-    }
-
-    const credential = createGoogleCredential(idToken);
-    const result = await getFirebaseAuth().signInWithCredential(credential);
+    const result = await firebaseLoginWithGoogle();
     const user = result.user;
 
     return {
@@ -37,9 +26,7 @@ export class AuthService {
   }
 
   async logoutGoogle(): Promise<void> {
-    await getFirebaseAuth().signOut();
-    await GoogleSignin.revokeAccess();
-    await GoogleSignin.signOut();
+    await firebaseLogoutGoogle();
   }
 }
 

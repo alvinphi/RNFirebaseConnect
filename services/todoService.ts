@@ -1,5 +1,10 @@
-import firestore, { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
-import auth from '@react-native-firebase/auth';
+import {
+  createWriteBatch,
+  getFirebaseAuth,
+  getFirebaseStore,
+  getIncrement,
+  getServerTimestamp,
+} from '../src/firebase/firebase';
 
 export interface Todo {
   id: string;
@@ -24,7 +29,7 @@ class TodoService {
    * Get current user ID with security check
    */
   private getCurrentUserId(): string {
-    const userId = auth().currentUser?.uid;
+    const userId = getFirebaseAuth().currentUser?.uid;
     if (!userId) {
       throw new Error('User is not authenticated');
     }
@@ -47,10 +52,11 @@ class TodoService {
       }
       console.log('✓ userId validated');
 
-      const userDocRef = firestore().collection(this.USERS_COLLECTION).doc(userId);
+      const store = getFirebaseStore();
+      const userDocRef = store.collection(this.USERS_COLLECTION).doc(userId);
       console.log('✓ Document reference created');
 
-      const timestamp = firestore.FieldValue.serverTimestamp();
+      const timestamp = getServerTimestamp();
       
       // 🔥 SIMPLIFIED APPROACH: Try set() first for new user
       // If it fails with "not-found" on read, use update() as fallback
@@ -78,7 +84,7 @@ class TodoService {
       // If set() failed, try to update (returning user case)
       console.log('🔄 Attempting to update returning user...');
       const updateData = {
-        countLogin: firestore.FieldValue.increment(1),
+        countLogin: getIncrement(1),
         lastLogin: timestamp,
         updatedAt: timestamp,
       };
@@ -115,7 +121,8 @@ class TodoService {
     const targetUserId = userId || this.getCurrentUserId();
 
     try {
-      const userDoc = await firestore()
+      const store = getFirebaseStore();
+      const userDoc = await store
         .collection(this.USERS_COLLECTION)
         .doc(targetUserId)
         .get();
@@ -151,12 +158,13 @@ class TodoService {
     createdAt: number;
   }>> {
     try {
-      const snapshot = await firestore()
+      const store = getFirebaseStore();
+      const snapshot = await store
         .collection(this.USERS_COLLECTION)
         .orderBy('lastLogin', 'desc')
         .get();
 
-      return snapshot.docs.map((doc) => {
+      return snapshot.docs.map((doc: { id: string; data: () => Record<string, any> | undefined }) => {
         const data = doc.data();
         return {
           userId: doc.id,
@@ -184,15 +192,16 @@ class TodoService {
     }
 
     try {
-      const docRef = await firestore()
+      const store = getFirebaseStore();
+      const docRef = await store
         .collection(this.TODOS_COLLECTION)
         .add({
           title: input.title.trim(),
           description: input.description.trim(),
           completed: false,
           userId, // Security: Store user ID for filtering
-          createdAt: firestore.FieldValue.serverTimestamp(),
-          updatedAt: firestore.FieldValue.serverTimestamp(),
+          createdAt: getServerTimestamp(),
+          updatedAt: getServerTimestamp(),
         });
 
       const doc = await docRef.get();
@@ -210,13 +219,16 @@ class TodoService {
     const userId = this.getCurrentUserId();
 
     try {
-      const snapshot = await firestore()
+      const store = getFirebaseStore();
+      const snapshot = await store
         .collection(this.TODOS_COLLECTION)
         .where('userId', '==', userId) // Security: Only fetch user's todos
         .orderBy('createdAt', 'desc')
         .get();
 
-      return snapshot.docs.map((doc) => this.mapTodoFromFirestore(doc));
+      return snapshot.docs.map((doc: { id: string; data: () => Record<string, any> | undefined }) =>
+        this.mapTodoFromFirestore(doc)
+      );
     } catch (error) {
       console.error('Error fetching todos:', error);
       throw error;
@@ -232,16 +244,19 @@ class TodoService {
   ): () => void {
     const userId = this.getCurrentUserId();
 
-    const unsubscribe = firestore()
+    const store = getFirebaseStore();
+    const unsubscribe = store
       .collection(this.TODOS_COLLECTION)
       .where('userId', '==', userId) // Security: Only listen to user's todos
       .orderBy('createdAt', 'desc')
       .onSnapshot(
-        (snapshot) => {
-          const todos = snapshot.docs.map((doc) => this.mapTodoFromFirestore(doc));
+        (snapshot: { docs: Array<{ id: string; data: () => Record<string, any> | undefined }> }) => {
+          const todos = snapshot.docs.map((doc: { id: string; data: () => Record<string, any> | undefined }) =>
+            this.mapTodoFromFirestore(doc)
+          );
           onSuccess(todos);
         },
-        (error) => {
+        (error: unknown) => {
           console.error('Error subscribing to todos:', error);
           onError(error as Error);
         }
@@ -257,7 +272,8 @@ class TodoService {
     const userId = this.getCurrentUserId();
 
     try {
-      const doc = await firestore().collection(this.TODOS_COLLECTION).doc(todoId).get();
+      const store = getFirebaseStore();
+      const doc = await store.collection(this.TODOS_COLLECTION).doc(todoId).get();
 
       if (!doc.exists) {
         throw new Error('Todo not found');
@@ -284,14 +300,14 @@ class TodoService {
     todoId: string,
     updates: Partial<CreateTodoInput> & { completed?: boolean }
   ): Promise<Todo> {
-    const userId = this.getCurrentUserId();
+    this.getCurrentUserId();
 
     try {
       // Security: Verify user owns this todo
       await this.getTodoById(todoId); // This also does ownership check
 
       const updateData: Record<string, any> = {
-        updatedAt: firestore.FieldValue.serverTimestamp(),
+        updatedAt: getServerTimestamp(),
       };
 
       if (updates.title !== undefined) {
@@ -304,7 +320,8 @@ class TodoService {
         updateData.completed = updates.completed;
       }
 
-      await firestore()
+      const store = getFirebaseStore();
+      await store
         .collection(this.TODOS_COLLECTION)
         .doc(todoId)
         .update(updateData);
@@ -328,13 +345,14 @@ class TodoService {
    * Delete a todo with security check (DELETE)
    */
   async deleteTodo(todoId: string): Promise<void> {
-    const userId = this.getCurrentUserId();
+    this.getCurrentUserId();
 
     try {
       // Security: Verify user owns this todo
       await this.getTodoById(todoId); // This also does ownership check
 
-      await firestore().collection(this.TODOS_COLLECTION).doc(todoId).delete();
+      const store = getFirebaseStore();
+      await store.collection(this.TODOS_COLLECTION).doc(todoId).delete();
     } catch (error) {
       console.error('Error deleting todo:', error);
       throw error;
@@ -345,15 +363,16 @@ class TodoService {
    * Delete all todos for current user (bulk delete)
    */
   async deleteAllTodos(): Promise<void> {
-    const userId = this.getCurrentUserId();
+    this.getCurrentUserId();
 
     try {
       const todos = await this.getTodos();
 
       // Delete in batch
-      const batch = firestore().batch();
+      const store = getFirebaseStore();
+      const batch = createWriteBatch();
       todos.forEach((todo) => {
-        batch.delete(firestore().collection(this.TODOS_COLLECTION).doc(todo.id));
+        batch.delete(store.collection(this.TODOS_COLLECTION).doc(todo.id));
       });
 
       await batch.commit();
@@ -366,7 +385,7 @@ class TodoService {
   /**
    * Helper function to map Firestore document to Todo object
    */
-  private mapTodoFromFirestore(doc: FirebaseFirestoreTypes.DocumentSnapshot): Todo {
+  private mapTodoFromFirestore(doc: { id: string; data: () => Record<string, any> | undefined }): Todo {
     const data = doc.data();
     return {
       id: doc.id,
