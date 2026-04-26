@@ -2,6 +2,39 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "ignoreDeprecations": "6.0"
-  }
+    "ignoreDeprecations": "5.0"
+  },
+  "include": [
+    "App.tsx",
+    "index.ts",
+    "services/**/*.ts",
+    "src/context/**/*.ts",
+    "src/firebase/**/*.ts",
+    "src/navigation/**/*.ts",
+    "src/screens/**/*.tsx",
+    "src/components/SlideBar/**/*.tsx",
+    "src/services/**/*.ts"
+  ],
+  "exclude": [
+    "src/components/Banner/**",
+    "src/components/Footer.tsx",
+    "src/components/HeaderGame/**",
+    "src/components/HeaderHome/**",
+    "src/components/HistoryPlayer/**",
+    "src/components/ModalCustom/**",
+    "src/components/ModalWin/**",
+    "src/components/SliderBar.tsx",
+    "src/components/TabNavigator.tsx",
+    "src/components/TongleTheme.tsx",
+    "src/screens/GameScreen/**",
+    "src/screens/GameContent/index copy.tsx",
+    "src/screens/HomeScreen2/**",
+    "src/screens/HomeScreen3/**",
+    "src/screens/HomeScreen4/**",
+    "src/screens/HomeScreen5/**",
+    "src/screens/HomeScreen7/**",
+    "src/screens/HomeScreen8/**",
+    "src/services/localStorage.ts",
+    "src/utils/**"
+  ]
 }

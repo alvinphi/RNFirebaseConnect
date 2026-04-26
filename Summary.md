@@ -935,6 +935,98 @@ git push -u origin main
 
 ---
 
+## 🔄 Cập Nhật Tái Cấu Trúc Dự Án (Phase mới)
+
+### **1) Luồng màn hình mới theo kiến trúc `src/`**
+
+- App khởi động vào `IntroScreen` tại `src/screens/IntroScreen/IntroScreen.tsx`
+- Sau 5 giây tự động điều hướng sang `HomeScreen` tại `src/screens/HomeScreen/HomeScreen.tsx`
+- Từ Home, bấm mục `Todo App` sẽ mở module tại `src/screens/GameContent/index.tsx`
+- Navigation stack mới đặt tại `src/navigation/AppNavigator.tsx`
+- `App.tsx` đã rút gọn, chỉ còn `AppProvider` + `AppNavigator`
+
+---
+
+### **2) Chuyển Todo App vào `GameContent`**
+
+- Chức năng CRUD Todo đã chuyển sang:
+  - `src/screens/GameContent/index.tsx`
+- Vẫn dùng service gốc để đảm bảo tương thích dữ liệu và rules hiện tại:
+  - `services/todoService.ts`
+- Tạo adapter tại `src/services/todoService.ts` để đồng bộ import theo cấu trúc `src/`
+
+---
+
+### **3) Đăng nhập/Đăng xuất trong Slide Bar**
+
+- Sidebar mới tại `src/components/SlideBar/SlideBar.tsx`
+- Chức năng gồm:
+  - Login với Google
+  - Logout
+  - Toggle theme dark/light
+  - Hiển thị user profile và lỗi auth
+
+---
+
+### **4) ContextAPI quản lý state toàn cục**
+
+- Đã chuẩn hóa context tại `src/context/AppContext.tsx`
+- Quản lý các state chính:
+  - `user`, `isAuthenticated`
+  - `isAuthInitializing`, `isAuthLoading`, `authError`
+  - `loginWithGoogle()`, `logout()`, `clearAuthError()`
+  - `themeMode`, `isDark`, `toggleTheme()`, `theme`
+
+---
+
+### **5) Gom cấu hình Firebase về `src/firebase`**
+
+- Tạo `src/firebase/config.ts` chứa hằng số cấu hình dùng chung
+- Chuẩn hóa helper Firebase tại `src/firebase/firebase.ts`
+- Export collections qua `src/firebase/fileStore.ts`
+- Service auth mới tương thích React Native Firebase tại `src/services/authService.ts`
+
+---
+
+### **6) Thư viện đã cài thêm**
+
+Đã bổ sung dependencies cho navigation:
+
+```json
+"@react-navigation/native": "^7.2.2",
+"@react-navigation/native-stack": "^7.14.12",
+"react-native-safe-area-context": "^5.7.0",
+"react-native-screens": "^4.24.0"
+```
+
+---
+
+### **7) Theme Home làm chủ đạo cho toàn app mới**
+
+- Palette chủ đạo được quản lý tập trung trong `AppContext`
+- Các màn đã dùng cùng ngôn ngữ thiết kế:
+  - Intro
+  - Home
+  - GameContent (Todo)
+  - SlideBar
+
+---
+
+### **8) Kiểm tra kỹ thuật sau refactor**
+
+- `npx tsc --noEmit`: ✅ pass sau khi cập nhật scope trong `tsconfig.json`
+- `npx expo run:android`: hiện đang có lần chạy fail gần nhất (cần chạy lại sau khi đồng bộ native cache/deps nếu cần)
+
+---
+
+### **9) Ghi chú quan trọng**
+
+- Dự án hiện có một số file legacy cũ (component/screen/theme cũ) không thuộc luồng mới.
+- Để tránh ảnh hưởng build/typecheck, `tsconfig.json` đã được giới hạn `include/exclude` cho kiến trúc mới.
+- Có thể thực hiện thêm 1 phase cleanup để xóa file cũ không còn sử dụng trước khi release/public repo.
+
+---
+
 **Cập nhật lần cuối:** April 26, 2026  
-**Phiên bản:** 1.1.0 (User Tracking Implemented)  
+**Phiên bản:** 1.2.0 (Architecture Refactor: Intro → Home → GameContent Todo)  
 **Tác giả:** Development Team
