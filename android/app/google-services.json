@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "733561118491",
+    "project_id": "loginfirebase-590ad",
+    "storage_bucket": "loginfirebase-590ad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:733561118491:android:45a5aecd76ea10e46dfdbe",
+        "android_client_info": {
+          "package_name": "com.alvinphi.connectfirebase"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "733561118491-rj88jp9kfesg39bim3hav3ro02kvbiju.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alvinphi.connectfirebase",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "733561118491-ibfemuo1silq3bvngnmoc6il0dg8uir1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSBzmKKeHll2omSG-0vwH_2MlVS-pj_8w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "733561118491-ibfemuo1silq3bvngnmoc6il0dg8uir1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
