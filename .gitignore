@@ -38,4 +38,42 @@ yarn-error.*
 
 # generated native folders
 /ios
-/android
+
+# Firebase (Important: Do NOT commit credentials)
+.firebaserc
+firebase-debug.log
+.firebase/
+.runtimeconfig.json
+google-services.json
+
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# Testing
+coverage/
+.nyc_output/
+*.lcov
+
+# Build and cache
+build/
+.gradle/
+.cache/
+.eslintcache
+.prettier-cache
+
+# OS files
+Thumbs.db
+.AppleDouble
+.LSOverride
+
+# Temporary
+temp/
+tmp/
+.tmp/
+*.log

@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if user owns the document
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Users collection - users can only read/write their own profile
+    match /users/{userId} {
+      // Allow users to read their own profile
+      allow read: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow users to create their own profile
+      allow create: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow users to update their own profile
+      allow update: if request.auth != null && request.auth.uid == userId;
+      
+      // Deny delete operations on user profiles
+      allow delete: if false;
+    }
+
+    // Todos collection - secure CRUD operations
+    match /todos/{todoId} {
+      // Allow users to read only their own todos
+      allow read: if isAuthenticated() && isOwner(resource.data.userId);
+      
+      // Allow users to create todos (they must be authenticated)
+      allow create: if isAuthenticated() && 
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.title is string &&
+                       request.resource.data.title.size() > 0 &&
+                       request.resource.data.title.size() <= 100 &&
+                       request.resource.data.description is string &&
+                       request.resource.data.description.size() <= 500 &&
+                       request.resource.data.completed is bool &&
+                       request.resource.data.createdAt is timestamp &&
+                       request.resource.data.updatedAt is timestamp;
+      
+      // Allow users to update only their own todos
+      allow update: if isAuthenticated() && 
+                       isOwner(resource.data.userId) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       (request.resource.data.title is string &&
+                        request.resource.data.title.size() > 0 &&
+                        request.resource.data.title.size() <= 100) &&
+                       (request.resource.data.description is string &&
+                        request.resource.data.description.size() <= 500) &&
+                       (request.resource.data.completed is bool) &&
+                       request.resource.data.updatedAt is timestamp;
+      
+      // Allow users to delete only their own todos
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    // Deny all other operations
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
