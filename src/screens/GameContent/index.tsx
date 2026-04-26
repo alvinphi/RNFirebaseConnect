@@ -37,7 +37,7 @@ export default function GameContentScreen() {
         safe: {
           flex: 1,
           paddingHorizontal: 18,
-          paddingTop: 10,
+          paddingTop: 40,
         },
         header: {
           backgroundColor: theme.panel,
@@ -201,7 +201,7 @@ export default function GameContentScreen() {
         fab: {
           position: 'absolute',
           right: 20,
-          bottom: 26,
+          bottom: 40,
           width: 56,
           height: 56,
           borderRadius: 28,

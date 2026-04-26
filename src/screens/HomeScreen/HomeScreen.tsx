@@ -52,7 +52,7 @@ export default function HomeScreen() {
         safe: {
           flex: 1,
           paddingHorizontal: 18,
-          paddingTop: 12,
+          paddingTop: 40,
         },
         header: {
           backgroundColor: theme.panel,

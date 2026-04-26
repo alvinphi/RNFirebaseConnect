@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "connectfirebase",
+    "name": "App Connect Firebase",
     "slug": "connectfirebase",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/iconnew.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/iconnew.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/iconnew.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
@@ -25,7 +25,7 @@
       "package": "com.alvinphi.connectfirebase"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/iconnew.png"
     }
   }
 }
